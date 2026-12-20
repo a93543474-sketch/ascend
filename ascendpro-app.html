@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#faf6f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ASCEND">
+<title>ASCEND PRO — 11 класс</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+  :root{--bg:#faf6f0;--surface:#ffffff;--surface-2:#f7f1e8;--border:#e9dfd2;--accent:#e07a5f;--accent-2:#d97706;--olive:#7c8c58;--text:#3b332b;--muted:#9b8c7a;--green:#2f8a52;--red:#c9432f;--shadow:0 6px 20px rgba(120,90,60,.10);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;padding:0 0 108px 0;background:radial-gradient(1200px 600px at 50% -10%, #fff6e9 0%, var(--bg) 60%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45;overflow-x:hidden;}
+  input[type="radio"].hidden-radio{display:none;}
+  @keyframes fadeSlideIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes pulseNow{0%,100%{box-shadow:0 0 0 0 rgba(224,122,95,.35)}50%{box-shadow:0 0 0 8px rgba(224,122,95,0)}}
+  @keyframes glowBorder{0%,100%{border-color:rgba(224,122,95,.55)}50%{border-color:rgba(224,122,95,.95)}}
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  @keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(-12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .app-header{position:sticky;top:0;z-index:30;background:rgba(250,246,240,.9);backdrop-filter:blur(16px);padding:16px 18px 12px;border-bottom:1px solid var(--border);}
+  .header-row{display:flex;justify-content:space-between;align-items:center;}
+  .app-title{font-size:19px;font-weight:800;margin:0;background:linear-gradient(90deg,#3b332b,#b4693a);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .badge{font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;background:rgba(224,122,95,.14);color:#b4532f;}
+  .badge.now{background:rgba(95,158,110,.16);color:#3f7a4e;animation:pulseNow 1.8s infinite;}
+  .badge.free{background:rgba(155,140,122,.16);color:#8a7a68;}
+  .days-nav{display:flex;gap:7px;padding:14px 18px 8px;overflow-x:auto;scrollbar-width:none;}
+  .days-nav::-webkit-scrollbar{display:none;}
+  .day-lbl{flex:1;min-width:50px;padding:10px 4px;border-radius:16px;background:var(--surface);border:1px solid var(--border);color:var(--muted);text-align:center;font-weight:700;font-size:13px;cursor:pointer;user-select:none;transition:.3s;box-shadow:0 2px 8px rgba(120,90,60,.05);}
+  .day-lbl:active{transform:scale(.94);}
+  .day-lbl span{display:block;font-size:9px;font-weight:600;margin-top:2px;}
+  .day-lbl.today{border-color:var(--accent);}
+  #d0:checked ~ .app-wrap .days-nav label[for="d0"],
+  #d1:checked ~ .app-wrap .days-nav label[for="d1"],
+  #d2:checked ~ .app-wrap .days-nav label[for="d2"],
+  #d3:checked ~ .app-wrap .days-nav label[for="d3"],
+  #d4:checked ~ .app-wrap .days-nav label[for="d4"],
+  #d5:checked ~ .app-wrap .days-nav label[for="d5"],
+  #d6:checked ~ .app-wrap .days-nav label[for="d6"]{background:linear-gradient(135deg,#e07a5f,#d97706);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(224,122,95,.35);}
+  .day-pane{display:none;padding:8px 18px;}
+  #d0:checked ~ .app-wrap #pane-d0,
+  #d1:checked ~ .app-wrap #pane-d1,
+  #d2:checked ~ .app-wrap #pane-d2,
+  #d3:checked ~ .app-wrap #pane-d3,
+  #d4:checked ~ .app-wrap #pane-d4,
+  #d5:checked ~ .app-wrap #pane-d5,
+  #d6:checked ~ .app-wrap #pane-d6{display:block;animation:fadeSlideIn .45s cubic-bezier(.22,1,.36,1) both;}
+  .main-view{display:none;}
+  #v-plan:checked ~ .app-wrap #view-plan,
+  #v-gym:checked ~ .app-wrap #view-gym,
+  #v-nutr:checked ~ .app-wrap #view-nutr,
+  #v-asc:checked ~ .app-wrap #view-asc,
+  #v-sum:checked ~ .app-wrap #view-sum,
+  #v-cal:checked ~ .app-wrap #view-cal,
+  #v-report:checked ~ .app-wrap #view-report{display:block;animation:fadeIn .35s ease both;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .water-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+  .water-val{font-size:22px;font-weight:800;color:#3f8fb5;}
+  .w-btn{background:rgba(63,143,181,.12);border:1px solid rgba(63,143,181,.35);color:#2f7a9e;border-radius:12px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;}
+  .progress-wrap{margin-top:8px;}
+  .progress-bar{height:9px;background:var(--surface-2);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#e07a5f,#d97706,#7c8c58);width:0%;transition:width .6s cubic-bezier(.22,1,.36,1);}
+  .progress-txt{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600;}
+  .nutr-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;}
+  .nutr-item{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:11px;}
+  .nutr-label{font-size:11px;color:var(--muted);font-weight:700;}
+  .nutr-target{font-size:12px;color:#b4532f;font-weight:700;margin:3px 0;}
+  .nutr-input{width:100%;background:#fff;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 9px;font-size:13px;}
+  .chron-item{background:var(--surface);border:1px solid var(--border);border-radius:18px;margin-bottom:9px;display:flex;align-items:center;gap:11px;padding:12px 14px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 3px 10px rgba(120,90,60,.05);transition:.3s;}
+  .chron-item:active{transform:scale(.985);}
+  .chron-item.current{border-color:var(--accent);animation:glowBorder 1.8s infinite,pulseNow 1.8s infinite;background:linear-gradient(135deg,rgba(224,122,95,.10),var(--surface));}
+  .chron-item.current::before{content:"СЕЙЧАС";position:absolute;top:-8px;left:12px;font-size:9px;font-weight:800;color:#fff;background:var(--accent);padding:2px 9px;border-radius:0 8px 8px 0;}
+  .chron-chk{width:23px;height:23px;accent-color:var(--green);flex-shrink:0;cursor:pointer;}
+  .chron-time{font-size:11px;font-weight:800;color:#b4532f;min-width:82px;flex-shrink:0;}
+  .chron-icon{font-size:17px;width:24px;text-align:center;flex-shrink:0;}
+  .chron-main{flex:1;min-width:0;}
+  .chron-title{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .chron-item.done .chron-title{text-decoration:line-through;color:var(--muted);}
+  .chron-sub{font-size:10px;color:var(--muted);}
+  .chron-arrow{color:var(--muted);font-size:15px;}
+  .gym-hero{background:linear-gradient(135deg,rgba(224,122,95,.18),rgba(217,119,6,.10));border:1px solid rgba(224,122,95,.4);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .gym-btn{width:100%;padding:13px;border-radius:16px;border:none;background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(224,122,95,.32);}
+  .gym-day-block{background:var(--surface);border:1px solid var(--border);border-radius:22px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow);transition:.3s;}
+  .gym-day-block:not(.expanded){opacity:.7;}
+  .gym-day-block.expanded{border-color:var(--accent);opacity:1;transform:translateY(-2px);box-shadow:0 0 0 1px rgba(224,122,95,.25),var(--shadow);}
+  .gym-day-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;font-weight:800;font-size:13.5px;}
+  .gym-day-head .tag{font-size:9px;font-weight:800;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:rgba(124,140,88,.16);color:#5d6b3e;}
+  .gym-day-body{max-height:0;overflow:hidden;opacity:0;transition:max-height .45s cubic-bezier(.22,1,.36,1),opacity .35s ease,padding .3s;}
+  .gym-day-block.expanded .gym-day-body{max-height:2400px;opacity:1;padding:0 14px 14px;}
+  .ex-item{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:13px;margin-bottom:11px;}
+  .ex-last{font-size:11px;color:#b4532f;margin-top:5px;font-weight:600;}
+  .ex-inputs{display:flex;gap:8px;margin-top:9px;align-items:center;flex-wrap:wrap;}
+  .ex-inputs input[type="text"]{flex:1;min-width:80px;background:#fff;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 11px;font-size:13px;}
+  .ex-save{background:linear-gradient(135deg,#e07a5f,#d97706);border:none;color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .btn-main{width:100%;padding:13px;border-radius:16px;border:none;background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:9px;box-shadow:0 8px 20px rgba(224,122,95,.28);}
+  .btn-sec{width:100%;padding:11px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:9px;}
+  textarea{width:100%;min-height:80px;background:#fff;border:1px solid var(--border);border-radius:14px;color:var(--text);padding:11px;font-size:12px;margin-bottom:9px;}
+  .disclaimer{font-size:11px;color:#b8a894;text-align:center;padding:14px 16px;}
+  .muted{color:var(--muted);font-size:12px;}
+  .section-title{font-size:13px;font-weight:800;color:#b4532f;margin:12px 0 7px;}
+  .overlay{position:fixed;inset:0;background:rgba(60,40,20,.35);z-index:60;display:none;align-items:flex-end;backdrop-filter:blur(6px);opacity:0;transition:opacity .3s ease;}
+  .overlay.open{display:flex;opacity:1;}
+  .sheet{width:100%;max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border);animation:sheetUp .38s cubic-bezier(.22,1,.36,1);padding:18px 18px 26px;box-shadow:0 -12px 40px rgba(120,90,60,.25);}
+  .now-overlay{position:fixed;inset:0;background:rgba(60,40,20,.45);z-index:70;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);opacity:0;transition:opacity .3s ease;padding:18px;}
+  .now-overlay.open{display:flex;opacity:1;}
+  .now-modal{width:100%;max-width:440px;max-height:86vh;overflow-y:auto;background:var(--surface);border-radius:26px;border:1px solid rgba(224,122,95,.5);animation:modalIn .35s cubic-bezier(.22,1,.36,1);padding:18px;box-shadow:0 20px 60px rgba(120,60,40,.35),0 0 0 4px rgba(224,122,95,.12);position:relative;}
+  .now-modal::before{content:"СЕЙЧАС ИДЁТ";position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;padding:4px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(224,122,95,.45);white-space:nowrap;}
+  .now-modal .sheet-head{margin-top:6px;}
+  .now-timer{text-align:center;font-size:13px;color:#b4532f;font-weight:700;background:rgba(224,122,95,.10);border:1px solid rgba(224,122,95,.3);border-radius:12px;padding:8px;margin-bottom:12px;}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .sheet-title{font-size:17px;font-weight:800;}
+  .sheet-close{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:12px;width:36px;height:36px;font-size:16px;cursor:pointer;}
+  .sheet-sub{font-size:12px;color:var(--muted);margin-bottom:12px;}
+  .row-between{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--surface-2);font-size:13px;}
+  .hw-label{font-size:11px;font-weight:700;color:#b4532f;margin-bottom:5px;}
+  .hw-input{width:100%;min-height:56px;background:#fff;border:1px solid var(--border);border-radius:12px;color:var(--text);padding:9px 11px;font-size:13px;resize:vertical;}
+  .hw-saved{font-size:10px;color:var(--green);margin-top:4px;min-height:12px;font-weight:700;}
+  .grade-row{display:flex;align-items:center;gap:7px;}
+  .grade-btn{width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;}
+  .grade-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .rest-row{display:flex;align-items:center;gap:9px;margin:9px 0;}
+  .rest-timer{font-size:19px;font-weight:800;color:#b4532f;}
+  .rest-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;}
+  .time-edit-row{display:flex;gap:8px;align-items:center;margin-top:10px;}
+  .time-edit-row input{flex:1;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--text);}
+  .time-edit-row button{padding:9px 12px;border-radius:10px;border:none;background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-weight:700;font-size:12px;cursor:pointer;}
+  .time-hint{font-size:10px;color:var(--muted);margin-top:4px;}
+  .asc-day-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:9px;}
+  .asc-day-tab{padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.25s;}
+  .asc-day-tab.active{background:linear-gradient(135deg,#e07a5f,#d97706);border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(224,122,95,.3);}
+  .asc-list{list-style:none;padding:0;margin:9px 0 0;}
+  .asc-list li{padding:9px 0;border-bottom:1px solid var(--surface-2);font-size:13px;display:flex;gap:9px;}
+  .asc-list li:last-child{border-bottom:none;}
+  .asc-time{font-size:11px;font-weight:800;color:#b4532f;min-width:70px;}
+  .asc-note{font-size:11px;color:var(--muted);margin-top:6px;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .stat-box{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:11px;position:relative;}
+  .stat-val{font-size:21px;font-weight:800;color:#b4532f;}
+  .stat-lbl{font-size:10px;color:var(--muted);font-weight:700;}
+  .stat-delta{font-size:11px;font-weight:800;position:absolute;top:10px;right:12px;}
+  .stat-delta.red{color:var(--red);}
+  .stat-delta.green{color:var(--green);}
+  .stat-delta.gray{color:var(--muted);}
+  .chart{display:flex;align-items:flex-end;gap:7px;height:112px;margin-top:10px;}
+  .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .chart-bar{width:100%;background:linear-gradient(180deg,#e07a5f,#d97706);border-radius:8px 8px 0 0;min-height:3px;transition:height .6s cubic-bezier(.22,1,.36,1);}
+  .chart-lbl{font-size:9px;color:var(--muted);font-weight:700;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;}
+  .cal-dow{text-align:center;font-size:10px;font-weight:800;color:var(--muted);padding:4px 0;}
+  .cal-day{position:relative;aspect-ratio:1/1;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;transition:.2s;}
+  .cal-day:active{transform:scale(.93);}
+  .cal-day.other{color:var(--muted);opacity:.45;}
+  .cal-day.today{border-color:var(--accent);background:rgba(224,122,95,.10);}
+  .cal-day.selected{background:linear-gradient(135deg,#e07a5f,#d97706);border-color:transparent;color:#fff;}
+  .cal-day .dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;gap:2px;}
+  .cal-day .dot i{width:4px;height:4px;border-radius:50%;background:#b4532f;display:block;}
+  .cal-nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+  .cal-nav button{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;}
+  .cal-nav b{font-size:14px;font-weight:800;}
+  .cal-detail{margin-top:12px;border-top:1px dashed var(--border);padding-top:12px;}
+  .cal-event{padding:8px 10px;border-radius:10px;background:var(--surface-2);margin-bottom:6px;font-size:12.5px;display:flex;gap:8px;align-items:center;}
+  .cal-event .ct{font-size:11px;font-weight:800;color:#b4532f;min-width:70px;}
+  .bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-top:1px solid var(--border);display:flex;padding:8px 4px 14px;box-shadow:0 -6px 24px rgba(120,90,60,.10);}
+  .nav-lbl{flex:1;text-align:center;color:var(--muted);font-size:9px;font-weight:700;cursor:pointer;user-select:none;padding:7px 0 5px;position:relative;z-index:2;border-radius:14px;transition:color .3s,transform .2s;}
+  .nav-lbl span{display:block;font-size:17px;margin-bottom:2px;transition:transform .3s cubic-bezier(.22,1,.36,1);}
+  .nav-lbl.active{color:#b4532f;font-weight:800;}
+  .nav-lbl.active span{transform:translateY(-3px) scale(1.22);}
+  .nav-lbl.active::after{content:"";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:22px;height:3px;border-radius:99px;background:linear-gradient(90deg,#e07a5f,#d97706);}
+  .nav-pill{position:absolute;top:8px;bottom:14px;width:0;left:0;border-radius:14px;background:linear-gradient(135deg,rgba(224,122,95,.22),rgba(217,119,6,.14));border:1px solid rgba(224,122,95,.45);z-index:1;pointer-events:none;transition:left .42s cubic-bezier(.22,1,.36,1),width .3s;}
+  .nav-slider{position:absolute;bottom:4px;left:0;width:0;height:4px;border-radius:99px;background:linear-gradient(90deg,#e07a5f,#d97706);z-index:3;pointer-events:none;transition:left .42s cubic-bezier(.22,1,.36,1),width .3s;box-shadow:0 0 12px rgba(224,122,95,.7);}
+  .install-banner{display:none;margin:10px 18px 0;padding:10px 12px;border-radius:14px;background:rgba(224,122,95,.12);border:1px solid rgba(224,122,95,.4);color:#b4532f;font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:8px;}
+  .install-banner button{background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<input type="radio" name="mainview" id="v-plan" class="hidden-radio" checked>
+<input type="radio" name="mainview" id="v-gym" class="hidden-radio">
+<input type="radio" name="mainview" id="v-nutr" class="hidden-radio">
+<input type="radio" name="mainview" id="v-asc" class="hidden-radio">
+<input type="radio" name="mainview" id="v-sum" class="hidden-radio">
+<input type="radio" name="mainview" id="v-cal" class="hidden-radio">
+<input type="radio" name="mainview" id="v-report" class="hidden-radio">
+
+<input type="radio" name="daytab" id="d0" class="hidden-radio">
+<input type="radio" name="daytab" id="d1" class="hidden-radio">
+<input type="radio" name="daytab" id="d2" class="hidden-radio">
+<input type="radio" name="daytab" id="d3" class="hidden-radio">
+<input type="radio" name="daytab" id="d4" class="hidden-radio">
+<input type="radio" name="daytab" id="d5" class="hidden-radio">
+<input type="radio" name="daytab" id="d6" class="hidden-radio">
+
+<div class="app-wrap">
+  <div class="app-header">
+    <div class="header-row">
+      <h1 class="app-title">ASCEND PRO • 11 класс</h1>
+      <span class="badge" id="todayBadge">—</span>
+    </div>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    <span>Установить приложение на экран?</span>
+    <button onclick="triggerInstall()">Установить</button>
+  </div>
+
+  <div id="view-plan" class="main-view">
+    <div class="days-nav">
+      <label for="d0" class="day-lbl" id="lbl-d0">Пн<span>уроки</span></label>
+      <label for="d1" class="day-lbl" id="lbl-d1">Вт<span>уроки</span></label>
+      <label for="d2" class="day-lbl" id="lbl-d2">Ср<span>уроки</span></label>
+      <label for="d3" class="day-lbl" id="lbl-d3">Чт<span>уроки</span></label>
+      <label for="d4" class="day-lbl" id="lbl-d4">Пт<span>уроки</span></label>
+      <label for="d5" class="day-lbl" id="lbl-d5">Сб<span>репет.</span></label>
+      <label for="d6" class="day-lbl" id="lbl-d6">Вс<span>отдых</span></label>
+    </div>
+    <div id="pane-d0" class="day-pane"></div>
+    <div id="pane-d1" class="day-pane"></div>
+    <div id="pane-d2" class="day-pane"></div>
+    <div id="pane-d3" class="day-pane"></div>
+    <div id="pane-d4" class="day-pane"></div>
+    <div id="pane-d5" class="day-pane"></div>
+    <div id="pane-d6" class="day-pane"></div>
+  </div>
+
+  <div id="view-gym" class="main-view" style="padding:14px 18px;">
+    <div class="gym-hero">
+      <b style="font-size:15px;">🏋️ Зал — прогрессия</b>
+      <div class="muted" style="margin-top:3px;">Нажми «Я в зале» — откроется план на сегодняшний день.</div>
+      <button class="gym-btn" style="margin-top:11px;" onclick="openGymToday()">🏋️ Я в зале — открыть план на сегодня</button>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button id="gymTimerBtn" style="flex:1;padding:11px;border-radius:14px;border:none;background:linear-gradient(135deg,#7c8c58,#5f9e6e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;" onclick="toggleGymTimer()">▶ Начал тренировку</button>
+        <div id="gymTimerDisplay" style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;font-size:14px;font-weight:800;color:#3b332b;">00:00</div>
+      </div>
+    </div>
+    <div class="gym-hero" style="background:linear-gradient(135deg,rgba(124,140,88,.18),rgba(95,158,110,.10));border-color:rgba(124,140,88,.45);">
+      <b style="font-size:15px;">🦘 Вертикальный прыжок</b>
+      <div class="muted" style="margin-top:3px;">Лучшие упражнения для +вертикали: плиометрика, взрывная сила, кор.</div>
+    </div>
+    <div id="gymList"></div>
+    <div id="jumpList"></div>
+  </div>
+
+  <div id="view-nutr" class="main-view" style="padding:14px 18px;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="font-size:15px;">💧 Вода сегодня</b>
+        <span style="font-size:12px;color:#2f7a9e;" id="waterNorm">—</span>
+      </div>
+      <div class="water-row">
+        <div class="water-val"><span id="wCount">0.00</span> л</div>
+        <div style="display:flex;gap:7px;">
+          <button type="button" class="w-btn" onclick="chWater(0.25)">+250 мл</button>
+          <button type="button" class="w-btn" onclick="chWater(0.5)">+500 мл</button>
+          <button type="button" class="w-btn" style="background:#f3ece2;border-color:#e9dfd2;color:#3b332b;" onclick="chWater(0)">↺</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="waterFill"></div></div>
+        <div class="progress-txt" id="waterTxt">0%</div></div>
+    </div>
+    <div class="card">
+      <b style="font-size:15px;">🍽️ Питание сегодня</b>
+      <div class="muted" style="margin-top:3px;">Сбрасывается каждый день.</div>
+      <div class="nutr-grid">
+        <div class="nutr-item"><div class="nutr-label">Белок</div><div class="nutr-target" id="targetProtein">—</div><input type="text" class="nutr-input" id="pProtein" placeholder="г"></div>
+        <div class="nutr-item"><div class="nutr-label">Калории</div><div class="nutr-target" id="targetKcal">—</div><input type="text" class="nutr-input" id="pKcal" placeholder="ккал"></div>
+        <div class="nutr-item"><div class="nutr-label">Жиры</div><div class="nutr-target" id="targetFat">—</div><input type="text" class="nutr-input" id="pFat" placeholder="г"></div>
+        <div class="nutr-item"><div class="nutr-label">Углеводы (опц.)</div><div class="nutr-target">—</div><input type="text" class="nutr-input" id="pCarb" placeholder="г"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-asc" class="main-view" style="padding:14px 18px;">
+    <div class="card">
+      <b style="font-size:15px;">🗿 План ASCEND на день</b>
+      <div class="muted" style="margin-top:3px;">Подробно по дням + база (осанка/дыхание/язык).</div>
+      <div class="asc-day-tabs" id="ascDayTabs" style="margin-top:11px;"></div>
+      <div id="ascDayContent"></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px;">🧭 База (вынесено из плана)</b>
+      <ul class="asc-list">
+        <li><span class="asc-time">Осанка</span><span>Шея не вперёд к парте/экрану, плечи опущены, лопатки сведены. Проверка раз в час.</span></li>
+        <li><span class="asc-time">Дыхание</span><span>Только носом, губы сомкнуты, выдох спокойный. Ночью — носовое дыхание.</span></li>
+        <li><span class="asc-time">Язык</span><span>Держать язык на верхнем нёбе в покое (не высовывать, не упирать в зубы).</span></li>
+        <li><span class="asc-time">Лимфодренаж</span><span>2 мин поглаживаний от ушей к ключицам утром; щёки с комедонами не тереть.</span></li>
+        <li><span class="asc-time">Сон</span><span>7.5–8.5 ч, на спине, на чистой наволочке; смена наволочки 2–3 раза в неделю.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="view-sum" class="main-view" style="padding:14px 18px;">
+    <div class="card">
+      <b style="font-size:15px;">📊 Итоги недели</b>
+      <div class="muted" style="margin-top:3px;">Спорт, Асценд, выполнение плана, вес и средняя длительность тренировок.</div>
+      <div id="sumBody"></div>
+      <button type="button" class="btn-main" style="margin-top:14px;" onclick="buildWeekAI()">🤖 Отправить итоги в ИИ на анализ</button>
+      <div class="muted" style="text-align:center;margin-top:4px;">Скопируется текст — вставь его в чат ИИ для разбора.</div>
+      <textarea id="aiBox" placeholder="Итоги недели для ИИ появятся здесь..." style="margin-top:10px;display:none;"></textarea>
+    </div>
+    <div class="card">
+      <b style="font-size:15px;">⚖️ Вес</b>
+      <div class="muted" style="margin:4px 0 8px;">Запиши вес сегодня — попадает в график по неделям.</div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="weightInput" placeholder="Вес, кг" style="flex:1;background:#fff;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:10px 12px;font-size:14px;">
+        <button type="button" onclick="saveWeight()" style="padding:10px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-weight:700;cursor:pointer;">Сохранить</button>
+      </div>
+      <div id="weightChart"></div>
+    </div>
+  </div>
+
+  <div id="view-cal" class="main-view" style="padding:14px 18px;">
+    <div class="card">
+      <b style="font-size:15px;">📅 Календарь</b>
+      <div class="muted" style="margin-top:3px;">Нажми на дату — что было в тот день, заметки и отметки.</div>
+      <div class="cal-nav">
+        <button onclick="calPrevMonth()">‹</button>
+        <b id="calMonthLabel">—</b>
+        <button onclick="calNextMonth()">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-detail" id="calDetail"></div>
+    </div>
+  </div>
+
+  <div id="view-report" class="main-view" style="padding:14px 18px;">
+    <div class="card">
+      <b style="font-size:15px;">💬 Отчёт за сегодня</b>
+      <div class="muted" style="margin:6px 0 11px;">Собирает отметки текущего дня + ДЗ репетиторов.</div>
+      <textarea id="repBox" placeholder="Отчёт появится здесь..."></textarea>
+      <button type="button" class="btn-main" onclick="buildRep()">Сформировать и скопировать</button>
+      <button type="button" class="btn-sec" onclick="shareRep()">Поделиться</button>
+      <button type="button" class="btn-sec" onclick="exportData()">Экспорт JSON</button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('importFile').click()">Импорт JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+
+  <div class="disclaimer">This is for informational purposes only. For medical advice or diagnosis, consult a professional.</div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <label for="v-plan" class="nav-lbl"><span>📋</span>План</label>
+    <label for="v-gym" class="nav-lbl"><span>🏋️</span>Зал</label>
+    <label for="v-nutr" class="nav-lbl"><span>💧</span>Питание</label>
+    <label for="v-asc" class="nav-lbl"><span>🗿</span>Асценд</label>
+    <label for="v-sum" class="nav-lbl"><span>📊</span>Итоги</label>
+    <label for="v-cal" class="nav-lbl"><span>📅</span>Кален.</label>
+    <label for="v-report" class="nav-lbl"><span>💬</span>Отчёт</label>
+    <div class="nav-pill" id="navPill"></div>
+    <div class="nav-slider" id="navSlider"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="now-overlay" id="nowOverlay" onclick="if(event.target===this)closeNowModal()">
+  <div class="now-modal" id="nowModal"></div>
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const b = document.getElementById("installBanner");
+  if (b) b.style.display = "flex";
+});
+function triggerInstall() {
+  if (!deferredPrompt) {
+    alert("Если кнопка не сработала — меню браузера → «Установить приложение».");
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById("installBanner").style.display = "none";
+  });
+}
+
+const BELLS=["08:30–09:10","09:20–10:00","10:15–10:55","11:10–11:50","12:05–12:45","12:55–13:35","13:40–14:20","14:25–15:05"];
+
+const MORNING_BASE=["350 мл воды + лимфодренаж","Гель для умывания → увлажняющий крем → SPF","Укладка на влажные волосы"];
+const EVENING_BASE=["Гель для умывания","Увлажняющий крем"];
+const MORNING_POWDER=["Пудра + увлажняющий крем"];
+const EVENING_DROPS=["Капли после всех процедур"];
+
+const SCHEDULE={
+  0:{title:"Понедельник", firstBellIdx:0,
+    lessons:[["Разговоры о важном","в"],["Вероятность и статистика","16"],["Алгебра","18"],["Литература","24"],["Литература","24"],["Английский язык","20"]],
+    extras:[{time:"18:30–20:00",name:"🏀 Тренировка (баскетбол)",badge:"треня",type:"basket"}],
+    training:true,
+    tasks:[
+      ["07:00–07:40","Утро: умывание гелем + увлажняющий крем + SPF",MORNING_BASE],
+      ["23:30","Вечер: умывание гелем + увлажняющий крем + капли",EVENING_BASE.concat(EVENING_DROPS)]
+    ]},
+  1:{title:"Вторник", firstBellIdx:1,
+    lessons:[["Английский язык","20"],["Физика","16"],["Русский язык","24"],["Алгебра","18"],["История","17"],["Финансовая грамотность","17"]],
+    extras:[{time:"14:30–16:00",name:"📐 Математика (репетитор)",badge:"репет",type:"tutor",hw:true}],
+    training:true,
+    tasks:[
+      ["08:00–08:40","Утро: пудра + увлажняющий крем",MORNING_POWDER],
+      ["16:00–16:30","Перекус дома",["Банан / углеводы + белок"]],
+      ["16:30–17:45","🏋️ Зал: День 1 (плечи, спина, шея)",["Запиши веса в «Зал»","Сразу после зала умыться гелем"]],
+      ["23:30","Вечер: пудра + увлажняющий крем",["Увлажняющий крем","Пудра"]]
+    ]},
+  2:{title:"Среда", firstBellIdx:1,
+    lessons:[["Русский язык","24"],["Обществознание","17"],["Обществознание","17"],["Алгебра","18"],["Геометрия","18"],["Литература","24"]],
+    extras:[
+      {time:"15:00–16:00",name:"🇬🇧 Английский (репетитор)",badge:"репет",type:"tutor",hw:true},
+      {time:"18:00–19:30",name:"🏀 Тренировка",badge:"треня",type:"basket"}
+    ],
+    training:true,
+    tasks:[
+      ["08:00–08:40","Утро: умывание гелем + увлажняющий крем + SPF",["350 мл + лимфодренаж","Гель → увлажняющий крем → SPF"]],
+      ["23:30","Вечер: умывание гелем + увлажняющий крем + капли",EVENING_BASE.concat(EVENING_DROPS)]
+    ]},
+  3:{title:"Четверг", firstBellIdx:0,
+    lessons:[["Английский язык","20"],["Алгебра","18"],["История","17"],["Литература","24"],["Литература","24"],["Биология","23"]],
+    extras:[
+      {time:"15:00–16:00",name:"📖 Русский (репетитор)",badge:"репет",type:"tutor",hw:true},
+      {time:"17:00–18:00",name:"💻 Информатика (репетитор)",badge:"репет",type:"tutor",hw:true},
+      {time:"18:30–19:45",name:"🏋️ Зал: День 2 (грудь, задняя дельта)",badge:"зал",type:"gym"}
+    ],
+    training:true,
+    tasks:[
+      ["07:00–07:40","Утро: умывание гелем + увлажняющий крем + SPF",["350 мл + лимфодренаж","Гель → увлажняющий крем → SPF"]],
+      ["23:30","Вечер: умывание гелем + увлажняющий крем",EVENING_BASE]
+    ]},
+  4:{title:"Пятница", firstBellIdx:0,
+    lessons:[["Обществознание","17"],["Физика","16"],["География","21"],["ОБЗР","15"],["Обществознание","17"],["Русский язык","24"]],
+    extras:[
+      {time:"14:30–16:00",name:"📐 Математика (репетитор)",badge:"репет",type:"tutor",hw:true},
+      {time:"18:30–20:00",name:"🏀 Тренировка",badge:"треня",type:"basket"}
+    ],
+    training:true,
+    tasks:[
+      ["07:00–07:40","Утро: умывание гелем + увлажняющий крем + SPF",["350 мл + лимфодренаж","Гель → увлажняющий крем → SPF"]],
+      ["23:30","Вечер: умывание гелем + увлажняющий крем + капли",EVENING_BASE.concat(EVENING_DROPS)]
+    ]},
+  5:{title:"Суббота", firstBellIdx:0,
+    lessons:[],
+    extras:[{time:"11:00–13:00",name:"💻 Информатика (репетитор)",badge:"репет",type:"tutor",hw:true}],
+    training:true,
+    tasks:[
+      ["10:30","Подъём: умывание гелем + увлажняющий крем + SPF",["Гель → увлажняющий крем → SPF"]],
+      ["13:30–14:45","🏋️ Зал: День 3 (взрывные ноги, спина)",["Внеси веса","Умыться сразу после зала"]],
+      ["23:30","Вечер: умывание гелем + увлажняющий крем",EVENING_BASE]
+    ]},
+  6:{title:"Воскресенье", firstBellIdx:0,
+    lessons:[],
+    extras:[],
+    training:false,
+    tasks:[
+      ["09:00","Утро: пудра + увлажняющий крем",MORNING_POWDER],
+      ["13:00","Растяжка и отдых ЦНС",["10 мин растяжки грудных и шеи","Полный отдых от спорта"]],
+      ["23:30","Вечер: пудра + увлажняющий крем",["Увлажняющий крем","Пудра"]]
+    ]}
+};
+
+const ASCEND_PLAN={
+  0:[["07:00","Подъём, 350 мл воды, лимфодренаж 2 мин"],["07:15","Гель → увлажняющий крем → SPF"],["07:30","Укладка кудрей leave-in"],["08:30–13:35","Школа: осанка/дыхание/вода"],["18:30–20:00","Баскетбол, умывание гелем"],["23:30","Гель → увлажняющий крем → капли, сон 8 ч"]],
+  1:[["08:00","Подъём, 350 мл, лимфодренаж"],["08:15","Пудра + увлажняющий крем"],["09:20–14:20","Школа"],["14:30–16:00","Математика"],["16:30–17:45","Зал: плечи/спина/шея"],["23:30","Пудра + увлажняющий крем"]],
+  2:[["08:00","Подъём, 350 мл, лимфодренаж"],["08:15","Гель → увлажняющий крем → SPF"],["09:20–14:20","Школа"],["15:00–16:00","Английский"],["18:00–19:30","Баскетбол"],["23:30","Гель → увлажняющий крем → капли"]],
+  3:[["07:00","Подъём, 350 мл, лимфодренаж"],["07:15","Гель → увлажняющий крем → SPF"],["08:30–14:20","Школа"],["15:00–16:00","Русский"],["17:00–18:00","Информатика"],["18:30–19:45","Зал: грудь/дельта"],["23:30","Гель → увлажняющий крем"]],
+  4:[["07:00","Подъём, 350 мл, лимфодренаж"],["07:15","Гель → увлажняющий крем → SPF"],["08:30–13:35","Школа"],["14:30–16:00","Математика"],["18:30–20:00","Баскетбол"],["23:30","Гель → увлажняющий крем → капли"]],
+  5:[["10:30","Подъём, 350 мл, гель + SPF"],["11:00–13:00","Информатика"],["13:30–14:45","Зал: ноги/спина"],["23:30","Гель → увлажняющий крем"]],
+  6:[["09:00","Утро: пудра + увлажняющий крем"],["13:00","Растяжка"],["23:30","Пудра + увлажняющий крем"]]
+};
+
+const GYM_DAYS={
+  1:{label:"Вторник — плечи, спина, шея", exercises:[
+    {id:"g1",name:"Подтягивания / тяга верхнего блока",tip:"3–4 × 8–12",rest:60},
+    {id:"g2",name:"Махи гантелями в стороны стоя",tip:"4 × 12–15",rest:45},
+    {id:"g3",name:"Тяга горизонтального блока + Face Pulls",tip:"3 × 12–15",rest:45},
+    {id:"g4",name:"Шраги + сгибания шеи с блином",tip:"3 × 15–20",rest:60}
+  ]},
+  3:{label:"Четверг — грудь, задняя дельта, руки", exercises:[
+    {id:"g5",name:"Жим гантелей на наклонной 30°",tip:"4 × 8–12",rest:60},
+    {id:"g6",name:"Махи в кроссовере одной рукой",tip:"4 × 12–15",rest:45},
+    {id:"g7",name:"Бицепс + трицепс суперсет",tip:"3 × 12",rest:45}
+  ]},
+  5:{label:"Суббота — взрывные ноги, спина, дельты", exercises:[
+    {id:"g8",name:"Приседания / Гакк-присед",tip:"3–4 × 6–8",rest:90},
+    {id:"g9",name:"Румынская тяга + икроножные",tip:"3 × 10–15",rest:60},
+    {id:"g10",name:"Махи на среднюю дельту + изометрия шеи",tip:"3 × 15",rest:45}
+  ]}
+};
+
+const JUMP_EXERCISES=[
+  {id:"j1",name:"Приседания с прыжком (Jump Squats)",tip:"4 × 8–10, взрывной подъём",rest:90},
+  {id:"j2",name:"Прыжки на тумбу (Box Jumps)",tip:"4 × 6–8, мягкое приземление",rest:90},
+  {id:"j3",name:"Выпад с подъёмом колена (Split Squat Jump)",tip:"3 × 8 на ногу",rest:60},
+  {id:"j4",name:"Прыжки на скакалке / быстрые подскоки",tip:"3 × 30 сек",rest:45},
+  {id:"j5",name:"Тяга на носки стоя (икроножные)",tip:"3 × 15–20",rest:45},
+  {id:"j6",name:"Планка + подъём ног (кор)",tip:"3 × 20–30 сек",rest:45}
+];
+
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayDayIndex(){const js=new Date().getDay();return js===0?6:js-1;}
+function nowMinutes(){const d=new Date();return d.getHours()*60+d.getMinutes();}
+function parseRange(str){const m=String(str).replace(/–/g,"-").match(/(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})/);if(!m)return null;return{start:parseInt(m[1])*60+parseInt(m[2]),end:parseInt(m[3])*60+parseInt(m[4])};}
+function startMin(str){const r=parseRange(str);if(r)return r.start;const m=String(str).match(/(\d{1,2}):(\d{2})/);return m?parseInt(m[1])*60+parseInt(m[2]):0;}
+function dateKeyFromDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dowFromKey(k){const [y,m,d]=k.split("-").map(Number);const dt=new Date(y,m-1,d);const js=dt.getDay();return js===0?6:js-1;}
+function weekKey(dt){const d=dt?new Date(dt):new Date();const tmp=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(tmp.getDay()+6)%7;tmp.setDate(tmp.getDate()-day+3);const firstThu=new Date(tmp.getFullYear(),0,4);const diff=(tmp-firstThu)/(7*24*3600*1000);const week=1+Math.round(diff);return tmp.getFullYear()+"-W"+String(week).padStart(2,"0");}
+
+const TKEY=todayKey();const TDIDX=todayDayIndex();
+function store(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function load(k,def){try{return localStorage.getItem(k)??def;}catch(e){return def;}}
+const WKEY=weekKey();
+
+function bellFor(d,i){const off=SCHEDULE[d].firstBellIdx||0;return BELLS[off+i]||"";}
+function schoolStartTime(d){const off=SCHEDULE[d].firstBellIdx||0;return (BELLS[off]||"").split("–")[0];}
+function schoolEndTime(d){const data=SCHEDULE[d];if(!data.lessons.length)return"";const off=data.firstBellIdx||0;return (BELLS[off+data.lessons.length-1]||"").split("–")[1];}
+function schoolRange(d){const data=SCHEDULE[d];if(!data.lessons.length)return null;const off=data.firstBellIdx||0;const first=BELLS[off]||"";const last=BELLS[off+data.lessons.length-1]||"";return {first,last,start:startMin(first),end:parseRange(last)?.end||startMin(last)};}
+
+/* -------- override helpers -------- */
+function ovrKey(kind,day,idx,keyDate){const kd=keyDate||TKEY;if(kind==="task")return "asc_ovr_task_"+day+"_"+idx+"_"+kd;if(kind==="extra")return "asc_ovr_extra_"+day+"_"+idx+"_"+kd;if(kind==="school")return "asc_ovr_school_"+day+"_"+kd;return "";}
+function eventOverride(kind,day,idx,keyDate){const k=ovrKey(kind,day,idx,keyDate);if(!k)return{};const raw=load(k,"");if(!raw)return{};try{return JSON.parse(raw);}catch(e){return{};}}
+function ruleKey(kind,day,idx){if(kind==="task")return "asc_rule_task_"+day+"_"+idx;if(kind==="extra")return "asc_rule_extra_"+day+"_"+idx;if(kind==="school")return "asc_rule_school_"+day;return "";}
+function ruleOverride(kind,day,idx){const k=ruleKey(kind,day,idx);if(!k)return{};const raw=load(k,"");if(!raw)return{};try{return JSON.parse(raw);}catch(e){return{};}}
+function eventActual(kind,day,idx,base,keyDate){
+  const kd=keyDate||TKEY;
+  const r=ruleOverride(kind,day,idx);
+  const o=eventOverride(kind,day,idx,kd);
+  return {time:o.time||r.time||base.time,title:o.title||r.title||base.title,steps:o.steps||r.steps||base.steps,deleted:!!(o.deleted||r.deleted)};
+}
+function saveEventOverride(kind,day,idx,patch,keyDate){const k=ovrKey(kind,day,idx,keyDate);if(!k)return;const cur=eventOverride(kind,day,idx,keyDate);store(k,JSON.stringify(Object.assign({},cur,patch)));}
+function saveRuleOverride(kind,day,idx,patch){const k=ruleKey(kind,day,idx);if(!k)return;const cur=ruleOverride(kind,day,idx);store(k,JSON.stringify(Object.assign({},cur,patch)));}
+
+/* -------- custom tasks (только для конкретной даты) -------- */
+function customKey(day,dateKey){return "asc_custom_tasks_"+day+"_"+dateKey;}
+function getCustomTasks(day,dateKey){const raw=load(customKey(day,dateKey),"[]");try{const arr=JSON.parse(raw);return Array.isArray(arr)?arr:[];}catch(e){return[];}}
+function setCustomTasks(day,dateKey,arr){store(customKey(day,dateKey),JSON.stringify(arr));}
+function addCustomTask(day,dateKey,time,title,steps){const arr=getCustomTasks(day,dateKey);arr.push({time,title,steps});setCustomTasks(day,dateKey,arr);}
+function removeCustomTask(day,dateKey,index){const arr=getCustomTasks(day,dateKey);arr.splice(index,1);setCustomTasks(day,dateKey,arr);}
+
+const NORM_PROTEIN_TRAIN=165, NORM_PROTEIN_REST=145;
+const NORM_KCAL_TRAIN=3000, NORM_KCAL_REST=2600;
+const NORM_FAT_TRAIN=92, NORM_FAT_REST=87;
+const NORM_CARB_TRAIN=380, NORM_CARB_REST=330;
+function waterNorm(){return SCHEDULE[TDIDX].training?3.4:2.65;}
+function proteinNorm(){return SCHEDULE[TDIDX].training?NORM_PROTEIN_TRAIN:NORM_PROTEIN_REST;}
+function kcalNorm(){return SCHEDULE[TDIDX].training?NORM_KCAL_TRAIN:NORM_KCAL_REST;}
+function fatNorm(){return SCHEDULE[TDIDX].training?NORM_FAT_TRAIN:NORM_FAT_REST;}
+function carbNorm(){return SCHEDULE[TDIDX].training?NORM_CARB_TRAIN:NORM_CARB_REST;}
+function deltaInfo(actual,target){if(actual===null||actual===undefined||isNaN(actual)||actual==="")return{cls:"gray",text:"—"};const a=parseFloat(actual);const diff=Math.round((a/target-1)*100);if(Math.abs(diff)<=5)return{cls:"green",text:"✓ "+diff+"%"};return{cls:"red",text:(diff>0?"+":"")+diff+"%"};}
+
+let waterVal=parseFloat(load("asc_w_"+TKEY,"0"));
+function renderWater(){document.getElementById("wCount").textContent=waterVal.toFixed(2);document.getElementById("waterNorm").textContent="Норма: "+waterNorm().toFixed(2)+" л";const pct=Math.min(100,Math.round(waterVal/waterNorm()*100));document.getElementById("waterFill").style.width=pct+"%";document.getElementById("waterTxt").textContent=pct+"% от нормы";}
+function chWater(d){waterVal=d===0?0:Math.round((waterVal+d)*100)/100;store("asc_w_"+TKEY,waterVal);renderWater();}
+function renderNutritionTargets(){const tr=SCHEDULE[TDIDX].training;document.getElementById("targetProtein").textContent=tr?"160–170 г":"140–150 г";document.getElementById("targetKcal").textContent=tr?"2900–3100 ккал":"2500–2700 ккал";document.getElementById("targetFat").textContent=tr?"90–95 г":"85–90 г";["pProtein","pKcal","pFat","pCarb"].forEach(id=>{const el=document.getElementById(id);el.value=load("asc_"+id+"_"+TKEY,"");el.oninput=()=>store("asc_"+id+"_"+TKEY,el.value);});}
+
+/* -------- buildDays с удалением, кастомными и добавлением -------- */
+function buildDays(){
+  for(let d=0;d<7;d++){
+    const pane=document.getElementById("pane-d"+d);const data=SCHEDULE[d];
+    let items=[];
+    data.tasks.forEach((t,i)=>{
+      const base={time:t[0],title:t[1],steps:t[2]};
+      const act=eventActual("task",d,i,base,TKEY);
+      if(act.deleted) return;
+      items.push({start:startMin(act.time),end:(parseRange(act.time)?.end)||startMin(act.time),kind:"task",idx:i,time:act.time,icon:act.title.includes("🏀")?"🏀":act.title.includes("🏋️")?"🏋️":"⏱",title:act.title,sub:act.steps[0]||"",checkId:"c_"+d+"_"+i,custom:false});
+    });
+    if(data.lessons.length){
+      const sr=schoolRange(d);
+      const base={time:schoolStartTime(d)+"–"+schoolEndTime(d),title:"Школа ("+data.lessons.length+" уроков)",steps:["уроки, ДЗ, оценки"]};
+      const act=eventActual("school",d,null,base,TKEY);
+      if(!act.deleted){
+        items.push({start:startMin(act.time),end:parseRange(act.time)?.end||sr.end,kind:"school",time:act.time,icon:"📚",title:act.title,sub:act.steps[0]||"уроки, ДЗ, оценки",checkId:"sch_"+d,custom:false});
+      }
+    }
+    data.extras.forEach((ex,i)=>{
+      const base={time:ex.time,title:ex.name,steps:[ex.type==="tutor"?"репетитор: тема/ДЗ":ex.type==="gym"?"зал: упражнения/отдых":"заметка"]};
+      const act=eventActual("extra",d,i,base,TKEY);
+      if(act.deleted) return;
+      items.push({start:startMin(act.time),end:parseRange(act.time)?.end||startMin(act.time),kind:"extra",idx:i,time:act.time,icon:ex.type==="tutor"?"🧠":ex.type==="gym"?"🏋️":"🏀",title:act.title,sub:act.steps[0]||"",checkId:"ex_"+d+"_"+i,custom:false});
+    });
+    /* custom tasks for today (только если d === TDIDX) */
+    const custom = (d===TDIDX) ? getCustomTasks(d,TKEY) : [];
+    custom.forEach((ct,ci)=>{
+      const id="ct_"+d+"_"+ci;
+      items.push({start:startMin(ct.time),end:(parseRange(ct.time)?.end)||startMin(ct.time),kind:"custom",idx:ci,time:ct.time,icon:"✚",title:ct.title,sub:(ct.steps&&ct.steps[0])||"добавлено вручную",checkId:id,custom:true});
+    });
+    items.sort((a,b)=>a.start-b.start);
+    let html='<div class="section-title">'+data.title+'</div>';
+    html+='<div style="display:flex;gap:8px;margin-bottom:11px;">'+
+      '<button style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;" onclick="resetDay('+d+')">↺ Сбросить</button>'+
+      '<button style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;" onclick="markAll('+d+',true)">✓ Всё</button>'+
+      '<button style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;" onclick="openAddTask('+d+')">＋ Добавить</button>'+
+    '</div>';
+    items.forEach(it=>{
+      const checked=load("asc_chk_"+it.checkId,"0")==="1";
+      let openOnClick;
+      if(it.kind==="task") openOnClick="openTask("+d+","+it.idx+")";
+      else if(it.kind==="school") openOnClick="openSheet('school',"+d+")";
+      else if(it.kind==="extra") openOnClick="openExtra("+d+","+it.idx+")";
+      else openOnClick="openCustom("+d+","+it.idx+")";
+      html+='<div class="chron-item'+(checked?' done':'')+'" data-chron="'+it.kind+'_'+d+'_'+(it.idx??"")+'" data-start="'+it.start+'" data-end="'+it.end+'" onclick="'+openOnClick+'">'+
+        '<input type="checkbox" class="chron-chk" '+(checked?'checked':'')+' onclick="event.stopPropagation();toggleChron(this,\''+it.checkId+'\','+d+')">'+
+        '<div class="chron-time">'+it.time+'</div><div class="chron-icon">'+it.icon+'</div>'+
+        '<div class="chron-main"><div class="chron-title">'+it.title+'</div><div class="chron-sub">'+it.sub+'</div></div>'+
+        '<div class="chron-arrow">›</div></div>';
+    });
+    html+='<div class="card"><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="prog-d'+d+'"></div></div><div class="progress-txt" id="progtxt-d'+d+'">0 / 0</div></div></div>';
+    pane.innerHTML=html;
+  }
+  updateAllProgress();
+}
+function toggleChron(cb,id,d){store("asc_chk_"+id,cb.checked?"1":"0");cb.closest(".chron-item").classList.toggle("done",cb.checked);updateProgress(d);}
+function resetDay(d){
+  document.querySelectorAll('#pane-d'+d+' .chron-item').forEach(el=>{
+    el.classList.remove("done");
+    const cb=el.querySelector(".chron-chk");
+    if(cb){cb.checked=false;const id=cb.getAttribute("onclick").match(/'([^']+)'/)[1];store("asc_chk_"+id,"0");}
+  });
+  if(d===TDIDX){setCustomTasks(d,TKEY,[]);buildDays();}
+  updateProgress(d);
+}
+function markAll(d,val){document.querySelectorAll('#pane-d'+d+' .chron-item').forEach(el=>{const cb=el.querySelector(".chron-chk");if(cb){cb.checked=val;el.classList.toggle("done",val);const id=cb.getAttribute("onclick").match(/'([^']+)'/)[1];store("asc_chk_"+id,val?"1":"0");}});updateProgress(d);}
+function updateProgress(d){const all=document.querySelectorAll('#pane-d'+d+' .chron-item');const total=all.length;let done=0;all.forEach(el=>{if(el.classList.contains("done"))done++;});const pct=total?Math.round(done/total*100):0;const fill=document.getElementById("prog-d"+d);const txt=document.getElementById("progtxt-d"+d);if(fill)fill.style.width=pct+"%";if(txt)txt.textContent=done+" / "+total+" ("+pct+"%)";saveDayStats(d,done,total);}
+function updateAllProgress(){for(let d=0;d<7;d++)updateProgress(d);}
+function saveDayStats(d,done,total){if(d!==TDIDX)return;store("asc_daystat_"+TKEY,JSON.stringify({done,total}));store("asc_w_"+TKEY,waterVal);}
+
+/* -------- Add task sheet -------- */
+function openAddTask(day){
+  if(day!==TDIDX){
+    alert("Добавлять новые пункты можно только в актуальный (сегодняшний) день.");
+    return;
+  }
+  const ov=document.getElementById("overlay");const sh=document.getElementById("sheet");
+  sh.innerHTML='<div class="sheet-head"><div class="sheet-title">✚ Новый пункт (только сегодня)</div><button class="sheet-close" onclick="closeSheet()">✕</button></div>'+
+    '<div class="sheet-sub">'+TKEY+'</div>'+
+    '<div class="card">'+
+      '<div class="hw-label">🕒 Время</div>'+
+      '<div class="time-edit-row"><input type="text" id="addTime" placeholder="ЧЧ:ММ или ЧЧ:ММ–ЧЧ:ММ"></div>'+
+      '<div class="hw-label" style="margin-top:10px;">📝 Название</div>'+
+      '<input type="text" id="addTitle" placeholder="Например: Школа" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--text);">'+
+      '<div class="hw-label" style="margin-top:10px;">📋 Детали (по строке на шаг)</div>'+
+      '<textarea class="hw-input" id="addSteps" placeholder="Шаги..."></textarea>'+
+      '<div style="display:flex;gap:8px;margin-top:10px;">'+
+        '<button type="button" onclick="saveNewTask()" style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-weight:800;font-size:13px;cursor:pointer;">✓ Добавить</button>'+
+        '<button type="button" onclick="closeSheet()" style="flex:1;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;">Отмена</button>'+
+      '</div>'+
+    '</div>';
+  ov.classList.add("open");
+}
+function saveNewTask(){
+  const t=document.getElementById("addTime").value.trim();
+  const title=document.getElementById("addTitle").value.trim();
+  const stepsRaw=document.getElementById("addSteps").value||"";
+  if(!t||!title){alert("Укажи время и название");return;}
+  let norm=t.replace(/\s/g,"").replace(/–/g,"-");
+  if(/^\d{1,2}:\d{2}$/.test(norm)){const [h,m]=norm.split(":").map(Number);const endM=h*60+m+30;norm=norm+"–"+String(Math.floor(endM/60)).padStart(2,"0")+":"+String(endM%60).padStart(2,"0");}
+  const steps=stepsRaw.split("\n").map(s=>s.trim()).filter(Boolean);
+  addCustomTask(TDIDX,TKEY,norm,title,steps);
+  closeSheet();
+  buildDays();
+  refreshCurrent();
+}
+function openCustom(day,ci){
+  const arr=getCustomTasks(day,TKEY);
+  const ct=arr[ci];if(!ct)return;
+  const ov=document.getElementById("overlay");const sh=document.getElementById("sheet");
+  const stepsText=(ct.steps||[]).join("\n");
+  sh.innerHTML='<div class="sheet-head"><div class="sheet-title">'+ct.title+'</div><button class="sheet-close" onclick="closeSheet()">✕</button></div>'+
+    '<div class="sheet-sub">'+ct.time+' • '+TKEY+' • добавлено вручную</div>'+
+    '<div class="card">'+
+      '<div class="hw-label">📋 Шаги</div>'+
+      '<textarea class="hw-input" id="custSteps">'+stepsText+'</textarea>'+
+    '</div>'+
+    '<button type="button" class="btn-sec" onclick="deleteCustomTask('+day+','+ci+')" style="border-color:#c9432f;color:#c9432f;">🗑 Удалить этот пункт</button>';
+  ov.classList.add("open");
+}
+function deleteCustomTask(day,ci){const arr=getCustomTasks(day,TKEY);arr.splice(ci,1);setCustomTasks(day,TKEY,arr);closeSheet();buildDays();refreshCurrent();}
+
+/* -------- Модалки / редактирование -------- */
+let restTimer=null,restLeft=0,nowCountdown=null;
+function openSheet(type,day,idx,dateKey){closeSheet();const ov=document.getElementById("overlay");const sh=document.getElementById("sheet");sh.innerHTML=buildSheetContent(type,day,idx,dateKey||TKEY);ov.classList.add("open");}
+function closeSheet(){document.getElementById("overlay").classList.remove("open");if(restTimer){clearInterval(restTimer);restTimer=null;}}
+function openNowModal(type,day,idx){const ov=document.getElementById("nowOverlay");const md=document.getElementById("nowModal");md.innerHTML=buildNowModalContent(type,day,idx);ov.classList.add("open");startNowTimer();}
+function closeNowModal(){document.getElementById("nowOverlay").classList.remove("open");if(nowCountdown){clearInterval(nowCountdown);nowCountdown=null;}}
+function buildNowModalContent(type,day,idx){const data=SCHEDULE[day];let timeRange="";if(type==="school"){const base={time:schoolStartTime(day)+"–"+schoolEndTime(day)};timeRange=eventActual("school",day,null,base,TKEY).time;}else if(type==="gym"){timeRange="Тренировка в зале";}else if(type==="task"){const base={time:data.tasks[idx][0]};timeRange=eventActual("task",day,idx,base,TKEY).time;}else{const base={time:data.extras[idx].time};timeRange=eventActual("extra",day,idx,base,TKEY).time;}return '<div class="now-timer" id="nowTimer">⏳ '+timeRange+' — осталось ...</div>'+buildSheetContent(type,day,idx,TKEY);}
+function startNowTimer(){if(nowCountdown)clearInterval(nowCountdown);const el=document.getElementById("nowTimer");if(!el)return;const update=()=>{const cur=findCurrentEvent();if(!cur){el.textContent="Событие завершилось";return;}let end=0;if(cur.type==="extra"){const base={time:cur.ex.time};const r=parseRange(eventActual("extra",TDIDX,cur.idx,base,TKEY).time);end=r?r.end:0;}else if(cur.type==="lesson"){const r=parseRange(bellFor(TDIDX,cur.idx));end=r?r.end:0;}else{const base={time:cur.t[0]};const r=parseRange(eventActual("task",TDIDX,cur.idx,base,TKEY).time);end=r?r.end:0;}const left=end-nowMinutes();if(left<=0)el.textContent="Событие завершилось";else{const h=Math.floor(left/60),m=left%60;el.textContent="⏳ Идёт сейчас • осталось "+(h>0?h+" ч ":"")+m+" мин";}};update();nowCountdown=setInterval(update,30000);}
+function escapeHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function escapeAttr(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function editBlock(type,day,idx,base,dateKey){
+  const act=eventActual(type,day,idx,base,dateKey);
+  const stepsText=(act.steps||[]).join("\n");
+  const dayNames=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+  return '<div class="card">'+
+    '<div class="hw-label">🕒 Время</div>'+
+    '<div class="time-edit-row"><input type="text" id="editTime" value="'+escapeAttr(act.time)+'" placeholder="ЧЧ:ММ–ЧЧ:ММ"></div>'+
+    '<div class="hw-label" style="margin-top:10px;">📝 Название</div>'+
+    '<input type="text" id="editTitle" value="'+escapeAttr(act.title)+'" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--text);">'+
+    '<div class="hw-label" style="margin-top:10px;">📋 Детали (каждый шаг с новой строки)</div>'+
+    '<textarea class="hw-input" id="editSteps">'+escapeHtml(stepsText)+'</textarea>'+
+    '<div style="display:flex;gap:8px;margin-top:10px;">'+
+      '<button type="button" onclick="applyEdit(\''+type+'\','+day+','+(idx??'null')+',\''+dateKey+'\',false)" style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#e07a5f,#d97706);color:#fff;font-weight:800;font-size:13px;cursor:pointer;">✓ Только эта дата</button>'+
+      '<button type="button" onclick="applyEdit(\''+type+'\','+day+','+(idx??'null')+',\''+dateKey+'\',true)" style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#7c8c58,#5f9e6e);color:#fff;font-weight:800;font-size:13px;cursor:pointer;">✓ Все будущие '+dayNames[day]+'</button>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px;">'+
+      '<button type="button" onclick="deleteEvent(\''+type+'\','+day+','+(idx??'null')+',\''+dateKey+'\')" style="flex:1;padding:10px;border-radius:12px;border:1px solid #c9432f;background:var(--surface-2);color:#c9432f;font-weight:800;font-size:12px;cursor:pointer;">🗑 Удалить на эту дату</button>'+
+      '<button type="button" onclick="resetEdit(\''+type+'\','+day+','+(idx??'null')+',\''+dateKey+'\')" style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;font-size:12px;cursor:pointer;">↺ Сбросить эту дату</button>'+
+    '</div>'+
+  '</div>';
+}
+function applyEdit(type,day,idx,dateKey,toFuture){
+  const tEl=document.getElementById("editTime"),titleEl=document.getElementById("editTitle"),stepsEl=document.getElementById("editSteps");
+  let timeVal=(tEl?tEl.value.trim():"")||"";let titleVal=(titleEl?titleEl.value.trim():"")||"";const stepsVal=(stepsEl?stepsEl.value:"")||"";
+  let normTime=timeVal.replace(/\s/g,"").replace(/–/g,"-");
+  if(/^\d{1,2}:\d{2}$/.test(normTime)){const [h,m]=normTime.split(":").map(Number);const endM=h*60+m+30;normTime=normTime+"–"+String(Math.floor(endM/60)).padStart(2,"0")+":"+String(endM%60).padStart(2,"0");}
+  const patch={};if(normTime)patch.time=normTime;if(titleVal)patch.title=titleVal;patch.steps=stepsVal.split("\n").map(s=>s.trim()).filter(Boolean);patch.deleted=false;
+  saveEventOverride(type,day,idx,patch,dateKey);
+  if(toFuture) saveRuleOverride(type,day,idx,patch);
+  closeCurrentModal();buildDays();refreshCurrent();
+}
+function deleteEvent(type,day,idx,dateKey){
+  saveEventOverride(type,day,idx,{deleted:true},dateKey);
+  closeCurrentModal();buildDays();refreshCurrent();
+}
+function resetEdit(type,day,idx,dateKey){
+  const k=ovrKey(type,day,idx,dateKey);if(k)store(k,"");
+  const rk=ruleKey(type,day,idx);if(rk)store(rk,"");
+  closeCurrentModal();buildDays();refreshCurrent();
+}
+function openCurrentAsModalIfNeeded(){const cur=findCurrentEvent();if(cur)openCurrentAsModal();}
+function historyWindow(type,day,idx,dateKey){if(type!=="tutor"&&type!=="basket")return"";const baseDate=new Date(dateKey+"T12:00:00");const list=[];for(let off=-28;off<=28;off++){const dt=new Date(baseDate.getTime()+off*24*3600*1000);const dk=dateKeyFromDate(dt);if(dowFromKey(dk)!==day)continue;if(!SCHEDULE[day].extras[idx])continue;list.push(dk);}const curIndex=list.indexOf(dateKey);const prev=list[curIndex-1]||"",next=list[curIndex+1]||"";return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><button style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;" onclick="openExtraAtDate('+day+','+idx+',\''+prev+'\')" '+(prev?'':'disabled style="opacity:.4"')+'>‹ пред.</button><div style="text-align:center;font-size:12px;font-weight:800;color:#b4532f;">'+dateKey+'</div><button style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;" onclick="openExtraAtDate('+day+','+idx+',\''+next+'\')" '+(next?'':'disabled style="opacity:.4"')+'>след. ›</button></div>';}
+function openExtraAtDate(day,idx,dateKey){if(!dateKey)return;const ex=SCHEDULE[day].extras[idx];openSheet(ex.type==="tutor"?"tutor":ex.type==="basket"?"basket":"gym",day,idx,dateKey);}
+function buildSheetContent(type,day,idx,dateKey){
+  const data=SCHEDULE[day];dateKey=dateKey||TKEY;
+  if(type==="school"){const base={time:schoolStartTime(day)+"–"+schoolEndTime(day),title:"Школа ("+data.lessons.length+" уроков)",steps:["уроки, ДЗ, оценки"]};const act=eventActual("school",day,null,base,dateKey);let h='<div class="sheet-head"><div class="sheet-title">📚 '+act.title+'</div><button class="sheet-close" onclick="closeCurrentModal()">✕</button></div>';h+='<div class="sheet-sub">'+act.time+' • '+dateKey+'</div>';h+=editBlock("school",day,null,base,dateKey);data.lessons.forEach((l,i)=>{const bell=bellFor(day,i);const hw=load("asc_hw_sch_"+day+"_"+i+"_"+dateKey,"");const grade=load("asc_grade_"+day+"_"+i,"");h+='<div class="card" style="padding:11px 13px;"><div class="row-between"><b>'+(i+1)+'. '+l[0]+'</b><span style="font-size:11px;color:#b4532f;font-weight:700;">каб. '+l[1]+' • '+bell+'</span></div><div class="hw-label" style="margin-top:6px;">ДЗ</div><textarea class="hw-input" oninput="store(\'asc_hw_sch_'+day+'_'+i+'_'+dateKey+'\',this.value)" placeholder="Что задали...">'+hw+'</textarea><div class="grade-row" style="margin-top:6px;"><span class="muted">Оценка:</span>';[2,3,4,5].forEach(g=>{h+='<button class="grade-btn'+(grade==g?' active':'')+'" onclick="setGrade('+day+','+i+','+g+',this)">'+g+'</button>';});h+='</div></div>';});return h;}
+  if(type==="gym"){const gymDay=idx!==undefined&&GYM_DAYS[idx]?idx:findGymDayForToday();const block=GYM_DAYS[gymDay];let h='<div class="sheet-head"><div class="sheet-title">🏋️ '+(block?block.label:"Зал")+'</div><button class="sheet-close" onclick="closeCurrentModal()">✕</button></div><div class="sheet-sub">Упражнения, вес, повторы, отдых</div>';if(block){block.exercises.forEach(ex=>{const w=load("asc_"+ex.id+"_w","");const s=load("asc_"+ex.id+"_s","");const last=load("asc_last_"+ex.id,"");h+='<div class="ex-item"><b>'+ex.name+'</b><div class="muted">'+ex.tip+'</div>'+(last?'<div class="ex-last">Прошлый раз: '+last+'</div>':'')+'<div class="ex-inputs"><input type="text" id="sw_'+ex.id+'" placeholder="Вес (кг)" value="'+w+'" oninput="store(\'asc_'+ex.id+'_w\',this.value)"><input type="text" id="ss_'+ex.id+'" placeholder="Подходы/повт" value="'+s+'" oninput="store(\'asc_'+ex.id+'_s\',this.value)"><button class="ex-save" onclick="saveGymFromSheet(\''+ex.id+'\')">✓</button></div><div class="rest-row"><span class="muted">Отдых:</span><button class="rest-btn" onclick="startRest('+ex.rest+')">▶ '+ex.rest+' сек</button><span class="rest-timer" id="restTimer">—</span></div></div>';});}return h;}
+  if(type==="tutor"){const ex=data.extras[idx];const kb="asc_hw_extra_"+day+"_"+idx+"_"+dateKey;const base={time:ex.time,title:ex.name,steps:["репетитор: тема/ДЗ"]};const act=eventActual("extra",day,idx,base,dateKey);let h='<div class="sheet-head"><div class="sheet-title">🧠 '+act.title+'</div><button class="sheet-close" onclick="closeCurrentModal()">✕</button></div><div class="sheet-sub">'+act.time+' • '+dateKey+'</div>';h+=historyWindow(type,day,idx,dateKey);h+=editBlock("extra",day,idx,base,dateKey);h+='<div class="card"><div class="hw-label">Тема урока</div><textarea class="hw-input" id="tutTopic" placeholder="Что прошли...">'+load(kb+"_topic","")+'</textarea></div><div class="card"><div class="hw-label">📝 ДЗ за урок</div><textarea class="hw-input" id="tutHwLesson" placeholder="Что задано за урок...">'+load(kb+"_lesson","")+'</textarea></div><div class="card"><div class="hw-label">➡️ ДЗ к следующему занятию</div><textarea class="hw-input" id="tutHwNext" placeholder="Что подготовить...">'+load(kb+"_next","")+'</textarea><div class="hw-saved" id="tutSaved"></div></div>';setTimeout(()=>{const a=document.getElementById("tutTopic"),b=document.getElementById("tutHwLesson"),c=document.getElementById("tutHwNext"),s=document.getElementById("tutSaved");if(!a)return;const save=()=>{store(kb+"_topic",a.value);store(kb+"_lesson",b.value);store(kb+"_next",c.value);s.textContent="сохранено ✓";setTimeout(()=>s.textContent="",1200);};[a,b,c].forEach(el=>el.addEventListener("input",save));},0);return h;}
+  if(type==="basket"){const ex=data.extras[idx];const base={time:ex.time,title:ex.name,steps:["заметка"]};const act=eventActual("extra",day,idx,base,dateKey);let h='<div class="sheet-head"><div class="sheet-title">🏀 '+act.title+'</div><button class="sheet-close" onclick="closeCurrentModal()">✕</button></div><div class="sheet-sub">'+act.time+' • '+dateKey+'</div>';h+=historyWindow(type,day,idx,dateKey);h+=editBlock("extra",day,idx,base,dateKey);h+='<div class="card"><div class="hw-label">Заметка о тренировке</div><textarea class="hw-input" oninput="store(\'asc_bask_'+day+'_'+dateKey+'\',this.value)" placeholder="Что отработали...">'+load("asc_bask_"+day+"_"+dateKey,"")+'</textarea></div>';return h;}
+  if(type==="task"){const t=data.tasks[idx];const base={time:t[0],title:t[1],steps:t[2]};const act=eventActual("task",day,idx,base,dateKey);let h='<div class="sheet-head"><div class="sheet-title">'+act.title+'</div><button class="sheet-close" onclick="closeCurrentModal()">✕</button></div><div class="sheet-sub">'+act.time+' • '+dateKey+'</div>';h+=editBlock("task",day,idx,base,dateKey);h+='<ul style="padding-left:18px;font-size:13px;">'+(act.steps||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul>';return h;}
+  return '';
+}
+function closeCurrentModal(){document.getElementById("overlay").classList.remove("open");document.getElementById("nowOverlay").classList.remove("open");if(restTimer){clearInterval(restTimer);restTimer=null;}if(nowCountdown){clearInterval(nowCountdown);nowCountdown=null;}}
+function openExtra(day,idx){const ex=SCHEDULE[day].extras[idx];if(ex.type==="tutor")openSheet("tutor",day,idx);else if(ex.type==="gym"){openSheet("gym",TDIDX,findGymDayForToday());}else if(ex.type==="basket")openSheet("basket",day,idx);else openSheet("task",day,idx);}
+function openTask(day,idx){openSheet("task",day,idx);}
+function setGrade(day,i,g,btn){store("asc_grade_"+day+"_"+i,String(g));btn.parentElement.querySelectorAll(".grade-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");}
+function saveGymFromSheet(id){const w=document.getElementById("sw_"+id).value;const s=document.getElementById("ss_"+id).value;if(!w&&!s)return;store("asc_last_"+id,(w||"—")+" кг / "+(s||"—")+" ("+TKEY+")");store("asc_weekgym_"+WKEY,(parseInt(load("asc_weekgym_"+WKEY,"0"))+1).toString());openSheet("gym",TDIDX);}
+function startRest(sec){if(restTimer)clearInterval(restTimer);restLeft=sec;const el=document.getElementById("restTimer");el.textContent=restLeft+" с";restTimer=setInterval(()=>{restLeft--;el.textContent=restLeft+" с";if(restLeft<=0){clearInterval(restTimer);restTimer=null;el.textContent="Готово ✓";}},1000);}
+
+function findGymDayForToday(){const d=todayDayIndex();if(GYM_DAYS[d])return d;const order=[1,3,5];for(const x of order){if(x>=d)return x;}return 1;}
+let expandedGymDay=null;
+function renderGym(){const wrap=document.getElementById("gymList");let html="";[1,3,5].forEach(dayIdx=>{const block=GYM_DAYS[dayIdx];const isToday=dayIdx===todayDayIndex();const isExpanded=expandedGymDay===dayIdx;html+='<div class="gym-day-block'+(isExpanded?' expanded':'')+'" id="gymday-'+dayIdx+'"><div class="gym-day-head" onclick="toggleGymDay('+dayIdx+')"><span>'+block.label+'</span><span class="tag">'+(isToday?'сегодня':'день')+'</span></div><div class="gym-day-body">';block.exercises.forEach(ex=>{const w=load("asc_"+ex.id+"_w","");const s=load("asc_"+ex.id+"_s","");const last=load("asc_last_"+ex.id,"");html+='<div class="ex-item"><b>'+ex.name+'</b><div class="muted">'+ex.tip+'</div>'+(last?'<div class="ex-last">Прошлый раз: '+last+'</div>':'')+'<div class="ex-inputs"><input type="text" id="gw_'+ex.id+'" placeholder="Вес (кг)" value="'+w+'" oninput="store(\'asc_'+ex.id+'_w\',this.value)"><input type="text" id="gs_'+ex.id+'" placeholder="Подходы/повт" value="'+s+'" oninput="store(\'asc_'+ex.id+'_s\',this.value)"><button class="ex-save" onclick="saveGym(\''+ex.id+'\')">✓</button></div></div>';});html+='</div></div>';});wrap.innerHTML=html;
+  const jwrap=document.getElementById("jumpList");let jh='<div class="gym-day-block expanded" id="jumpBlock"><div class="gym-day-head"><span>🦘 Прыжок вверх — лучшие упражнения</span><span class="tag">плиометрика</span></div><div class="gym-day-body" style="max-height:2000px;opacity:1;padding:0 14px 14px;">';JUMP_EXERCISES.forEach(ex=>{const w=load("asc_"+ex.id+"_w","");const s=load("asc_"+ex.id+"_s","");const last=load("asc_last_"+ex.id,"");jh+='<div class="ex-item"><b>'+ex.name+'</b><div class="muted">'+ex.tip+'</div>'+(last?'<div class="ex-last">Прошлый раз: '+last+'</div>':'')+'<div class="ex-inputs"><input type="text" id="jw_'+ex.id+'" placeholder="Вес (кг)" value="'+w+'" oninput="store(\'asc_'+ex.id+'_w\',this.value)"><input type="text" id="js_'+ex.id+'" placeholder="Подходы/повт" value="'+s+'" oninput="store(\'asc_'+ex.id+'_s\',this.value)"><button class="ex-save" onclick="saveJump(\''+ex.id+'\')">✓</button></div></div>';});jh+='</div></div>';jwrap.innerHTML=jh;}
+function toggleGymDay(dayIdx){expandedGymDay=expandedGymDay===dayIdx?null:dayIdx;renderGym();}
+function openGymToday(){const dayIdx=findGymDayForToday();expandedGymDay=dayIdx;document.getElementById("v-gym").checked=true;renderGym();setTimeout(updateNavIndicator,0);}
+function saveGym(id){const w=document.getElementById("gw_"+id).value;const s=document.getElementById("gs_"+id).value;if(!w&&!s)return;store("asc_last_"+id,(w||"—")+" кг / "+(s||"—")+" ("+TKEY+")");store("asc_weekgym_"+WKEY,(parseInt(load("asc_weekgym_"+WKEY,"0"))+1).toString());renderGym();}
+function saveJump(id){const w=document.getElementById("jw_"+id).value;const s=document.getElementById("js_"+id).value;if(!w&&!s)return;store("asc_last_"+id,(w||"—")+" кг / "+(s||"—")+" ("+TKEY+")");store("asc_weekjump_"+WKEY,(parseInt(load("asc_weekjump_"+WKEY,"0"))+1).toString());renderGym();}
+
+let gymTimerInterval=null;
+function toggleGymTimer(){const running=load("asc_gym_timer_start_"+TKEY,"");if(running){const start=parseInt(running,10);const dur=Math.max(0,Date.now()-start);const mins=Math.round(dur/60000);store("asc_gym_duration_"+TKEY,String(mins));store("asc_gym_timer_start_"+TKEY,"");if(gymTimerInterval){clearInterval(gymTimerInterval);gymTimerInterval=null;}document.getElementById("gymTimerBtn").textContent="▶ Начал тренировку";document.getElementById("gymTimerDisplay").textContent="00:00";alert("Тренировка сохранена: "+mins+" мин");}else{store("asc_gym_timer_start_"+TKEY,String(Date.now()));document.getElementById("gymTimerBtn").textContent="■ Закончил тренировку";startGymTimerDisplay();}}
+function startGymTimerDisplay(){if(gymTimerInterval)clearInterval(gymTimerInterval);const start=parseInt(load("asc_gym_timer_start_"+TKEY,"0"),10);if(!start)return;const tick=()=>{const dur=Date.now()-start;const mins=Math.floor(dur/60000),secs=Math.floor((dur%60000)/1000);document.getElementById("gymTimerDisplay").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");};tick();gymTimerInterval=setInterval(tick,1000);}
+
+let ascDay=TDIDX;
+function renderAscTabs(){const names=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];document.getElementById("ascDayTabs").innerHTML=names.map((n,i)=>'<div class="asc-day-tab'+(i===ascDay?' active':'')+'" onclick="setAscDay('+i+')">'+n+'</div>').join("");renderAscContent();}
+function setAscDay(i){ascDay=i;renderAscTabs();}
+function renderAscContent(){const list=ASCEND_PLAN[ascDay]||[];const data=SCHEDULE[ascDay];document.getElementById("ascDayContent").innerHTML='<div class="section-title">'+data.title+' — подробно</div><ul class="asc-list">'+list.map(it=>'<li><span class="asc-time">'+it[0]+'</span><span>'+it[1]+'</span></li>').join("")+'</ul><div class="asc-note">Вода: '+(data.training?3.4:2.65).toFixed(2)+' л · Белок: '+(data.training?"160–170":"140–150")+' г · Сон: 7.5–8.5 ч</div>';}
+
+function renderSummary(){
+  const weeks={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("asc_weekgym_")){weeks[k.replace("asc_weekgym_","")]=parseInt(localStorage.getItem(k))||0;}if(k.startsWith("asc_weekjump_")){weeks[k.replace("asc_weekjump_","")]=parseInt(localStorage.getItem(k))||0;}if(k.startsWith("asc_w_")){const dt=k.replace("asc_w_","");const wk=weekKey(dt);weeks[wk+":water"]=(weeks[wk+":water"]||0)+(parseFloat(localStorage.getItem(k))||0);}if(k.startsWith("asc_daystat_")){const dt=k.replace("asc_daystat_","");const wk=weekKey(dt);const o=JSON.parse(localStorage.getItem(k)||"{}");weeks[wk+":planDone"]=(weeks[wk+":planDone"]||0)+(o.done||0);weeks[wk+":planTotal"]=(weeks[wk+":planTotal"]||0)+(o.total||0);}if(k.startsWith("asc_gym_duration_")){const dt=k.replace("asc_gym_duration_","");const wk=weekKey(dt);weeks[wk+":gymDurArr"]=weeks[wk+":gymDurArr"]||[];weeks[wk+":gymDurArr"].push(parseInt(localStorage.getItem(k))||0);}}
+  const sortedWeeks=Object.keys(weeks).filter(k=>!k.includes(":")).sort().slice(-4);
+  const curWeekGym=weeks[WKEY]||0;
+  let doneDays=0,totalDays=0;
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("asc_daystat_")&&k.replace("asc_daystat_","").startsWith(WKEY)){const o=JSON.parse(localStorage.getItem(k)||"{}");doneDays+=o.done||0;totalDays+=o.total||0;}}
+  const wDelta=deltaInfo(waterVal,waterNorm());
+  const pVal=load("asc_pProtein_"+TKEY,""); const pDelta=deltaInfo(pVal,proteinNorm());
+  const kVal=load("asc_pKcal_"+TKEY,""); const kDelta=deltaInfo(kVal,kcalNorm());
+  const fVal=load("asc_pFat_"+TKEY,""); const fDelta=deltaInfo(fVal,fatNorm());
+  const cVal=load("asc_pCarb_"+TKEY,""); const cDelta=deltaInfo(cVal,carbNorm());
+  const todayBoxes='<div class="stat-grid">'+
+    '<div class="stat-box"><div class="stat-val">'+waterVal.toFixed(2)+' л</div><div class="stat-lbl">вода сегодня (норма '+waterNorm().toFixed(2)+')</div><div class="stat-delta '+wDelta.cls+'">'+wDelta.text+'</div></div>'+
+    '<div class="stat-box"><div class="stat-val">'+(pVal||"—")+' г</div><div class="stat-lbl">белок (норма '+proteinNorm()+')</div><div class="stat-delta '+pDelta.cls+'">'+pDelta.text+'</div></div>'+
+    '<div class="stat-box"><div class="stat-val">'+(kVal||"—")+'</div><div class="stat-lbl">калории (норма '+kcalNorm()+')</div><div class="stat-delta '+kDelta.cls+'">'+kDelta.text+'</div></div>'+
+    '<div class="stat-box"><div class="stat-val">'+(fVal||"—")+' г</div><div class="stat-lbl">жиры (норма '+fatNorm()+')</div><div class="stat-delta '+fDelta.cls+'">'+fDelta.text+'</div></div>'+
+    '<div class="stat-box"><div class="stat-val">'+(cVal||"—")+' г</div><div class="stat-lbl">углеводы (норма '+carbNorm()+')</div><div class="stat-delta '+cDelta.cls+'">'+cDelta.text+'</div></div>'+
+    '<div class="stat-box"><div class="stat-val">'+curWeekGym+'</div><div class="stat-lbl">зал за неделю</div></div>'+
+    '<div class="stat-box"><div class="stat-val">'+doneDays+'/'+totalDays+'</div><div class="stat-lbl">план на этой неделе</div></div>'+
+  '</div>';
+  function chart(title,label,values){const max=Math.max(...values,1);const bars=values.map((v,i)=>'<div class="chart-col"><div class="chart-bar" style="height:'+Math.max(3,Math.round(v/max*90))+'px"></div><div class="chart-lbl">'+label[i]+'</div></div>').join("");return '<div class="section-title">'+title+'</div><div class="chart">'+bars+'</div>';}
+  const gymVals=sortedWeeks.map(w=>weeks[w]||0);
+  const waterVals=sortedWeeks.map(w=>Math.round(weeks[w+":water"]||0));
+  let html='<div class="section-title">🏆 Спорт</div>'+todayBoxes+
+    chart("Тренировки зала по неделям","W",gymVals)+
+    chart("Вода по неделям (л)","W",waterVals)+
+    '<div class="section-title">🗿 Асценд</div>'+
+    '<ul class="asc-list">'+
+    '<li><span class="asc-time">Уход</span><span>Гель/увлажняющий крем/SPF — ежедневно, отмечай в плане.</span></li>'+
+    '<li><span class="asc-time">Сон</span><span>Цель 7.5–8.5 ч, на спине, чистая наволочка.</span></li>'+
+    '<li><span class="asc-time">Лимфодренаж</span><span>2 мин утром, без трения щёк с комедонами.</span></li>'+
+    '<li><span class="asc-time">Маска</span><span>1 раз в неделю (суббота).</span></li>'+
+    '</ul>'+
+    '<div class="muted" style="margin-top:8px;">Итоги формируются из отметок за неделю; графики — из сохранённых недель. Красным — недобор/перебор, зелёным — в норме (±5%).</div>';
+  document.getElementById("sumBody").innerHTML=html;
+  renderWeightChart();
+}
+function buildWeekAI(){
+  const weeks={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("asc_weekgym_")){weeks[k.replace("asc_weekgym_","")]=parseInt(localStorage.getItem(k))||0;}if(k.startsWith("asc_weekjump_")){weeks[k.replace("asc_weekjump_","")]=parseInt(localStorage.getItem(k))||0;}if(k.startsWith("asc_w_")){const dt=k.replace("asc_w_","");const wk=weekKey(dt);weeks[wk+":water"]=(weeks[wk+":water"]||0)+(parseFloat(localStorage.getItem(k))||0);}}
+  const curWeekGym=weeks[WKEY]||0, curWeekJump=weeks[WKEY]||0, curWater=Math.round(weeks[WKEY+":water"]||0);
+  let doneDays=0,totalDays=0;
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("asc_daystat_")&&k.replace("asc_daystat_","").startsWith(WKEY)){const o=JSON.parse(localStorage.getItem(k)||"{}");doneDays+=o.done||0;totalDays+=o.total||0;}}
+  const weightDays=[];const now=new Date();for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=dateKeyFromDate(d);const w=load("asc_weight_"+key,"");if(w)weightDays.push(key+": "+w+" кг");}
+  let durSum=0,durCount=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("asc_gym_duration_")){durSum+=parseInt(localStorage.getItem(k))||0;durCount++;}}
+  const avgDur=durCount?Math.round(durSum/durCount):0;
+  const txt="Проанализируй мои итоги недели ASCEND PRO и дай рекомендации, что улучшить/пересмотреть.\n"+
+  "Параметры: рост 189 см, вес ~76 кг, 11 класс, тренировки 3–4 раза в неделю, тренировочный день: вода 3.4 л, белок 160–170 г, калории 2900–3100, жиры 90–95 г; отдых: вода 2.65 л, белок 140–150 г, калории 2500–2700, жиры 85–90 г.\n\n"+
+  "Зал за неделю: "+curWeekGym+" тренировок, вертикальный прыжок: "+curWeekJump+" сессий, средняя длительность тренировки: "+avgDur+" мин.\n"+
+  "Вода за неделю: "+curWater+" л (суммарно).\n"+
+  "Выполнение плана: "+doneDays+" / "+totalDays+" ("+(totalDays?Math.round(doneDays/totalDays*100):0)+"%).\n"+
+  "Вес за неделю: "+(weightDays.length?weightDays.join(", "):"нет записей")+"\n\n"+
+  "Дай: 1) разбор что улучшить, 2) что пересмотреть, 3) конкретные шаги на следующую неделю.";
+  const box=document.getElementById("aiBox");box.style.display="block";box.value=txt;box.select();try{navigator.clipboard.writeText(txt);}catch(e){}
+  if(navigator.share)setTimeout(()=>{navigator.share({title:"Итоги недели ASCEND",text:txt}).catch(()=>{});},150);
+}
+
+function saveWeight(){const val=document.getElementById("weightInput").value.trim().replace(",",".");if(!val||isNaN(parseFloat(val)))return;store("asc_weight_"+TKEY,String(parseFloat(val)));document.getElementById("weightInput").value="";renderWeightChart();}
+function renderWeightChart(){const days=[];const now=new Date();for(let i=13;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=dateKeyFromDate(d);const w=load("asc_weight_"+key,"");if(w)days.push({key,w:parseFloat(w)});}const wrap=document.getElementById("weightChart");if(!days.length){wrap.innerHTML='<div class="muted" style="margin-top:10px;">Пока нет записей веса.</div>';return;}const max=Math.max(...days.map(d=>d.w));const min=Math.min(...days.map(d=>d.w));const span=Math.max(1,max-min);let bars=days.slice(-10).map(d=>{const h=Math.max(6,Math.round((d.w-min)/span*80)+10);const label=d.key.slice(8,10)+"."+d.key.slice(5,7);return '<div class="chart-col"><div class="chart-bar" style="height:'+h+'px;background:linear-gradient(180deg,#7c8c58,#5f9e6e);"></div><div class="chart-lbl">'+label+'</div></div>';}).join("");wrap.innerHTML='<div class="chart">'+bars+'</div><div class="muted" style="margin-top:6px;">Последний: '+days[days.length-1].w+' кг</div>';}
+
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth(),calSelectedKey=todayKey();
+function calPrevMonth(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function calNextMonth(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();}
+function renderCalendar(){const monthNames=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];document.getElementById("calMonthLabel").textContent=monthNames[calMonth]+" "+calYear;const grid=document.getElementById("calGrid");const dows=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];let html=dows.map(d=>'<div class="cal-dow">'+d+'</div>').join("");const first=new Date(calYear,calMonth,1);const startDow=(first.getDay()+6)%7;const daysInMonth=new Date(calYear,calMonth+1,0).getDate();const prevDaysInMonth=new Date(calYear,calMonth,0).getDate();for(let i=0;i<startDow;i++){const dayNum=prevDaysInMonth-startDow+i+1;html+='<div class="cal-day other">'+dayNum+'</div>';}for(let day=1;day<=daysInMonth;day++){const dt=new Date(calYear,calMonth,day);const key=dateKeyFromDate(dt);const isToday=key===todayKey(),isSel=key===calSelectedKey;const dots=[];if(load("asc_note_"+key,""))dots.push("<i></i>");if(load("asc_weight_"+key,""))dots.push("<i></i>");if(load("asc_hw_sch_"+dowFromKey(key)+"_0_"+key,""))dots.push("<i></i>");html+='<div class="cal-day'+(isToday?' today':'')+(isSel?' selected':'')+'" onclick="calSelect(\''+key+'\')">'+day+'<div class="dot">'+dots.join("")+'</div></div>';}const totalCells=startDow+daysInMonth;const remaining=(7-totalCells%7)%7;for(let i=1;i<=remaining;i++)html+='<div class="cal-day other">'+i+'</div>';grid.innerHTML=html;renderCalDetail(calSelectedKey);}
+function calSelect(key){calSelectedKey=key;renderCalendar();}
+function renderCalDetail(key){const wrap=document.getElementById("calDetail");if(!key){wrap.innerHTML="";return;}const dow=dowFromKey(key);const data=SCHEDULE[dow];let html='<div class="section-title" style="margin-top:0;">'+key+'</div>';const note=load("asc_note_"+key,"");html+='<div class="hw-label">📝 Заметка на день</div><textarea class="hw-input" id="calNote" oninput="store(\'asc_note_'+key+'\',this.value)" placeholder="Что-то важное на этот день...">'+note+'</textarea>';const events=[];if(data.lessons.length){const act=eventActual("school",dow,null,{time:schoolStartTime(dow)+"–"+schoolEndTime(dow),title:"Школа"},key);if(!act.deleted)events.push({time:act.time,title:"📚 "+act.title});}data.extras.forEach((ex,i)=>{const act=eventActual("extra",dow,i,{time:ex.time,title:ex.name},key);if(!act.deleted)events.push({time:act.time,title:(ex.type==="tutor"?"🧠 ":ex.type==="gym"?"🏋️ ":"🏀 ")+act.title});});data.tasks.forEach((t,i)=>{const act=eventActual("task",dow,i,{time:t[0],title:t[1]},key);if(!act.deleted)events.push({time:act.time,title:"⏱ "+act.title});});events.sort((a,b)=>startMin(a.time)-startMin(b.time));html+='<div class="hw-label" style="margin-top:10px;">События дня</div>';if(events.length)html+=events.map(e=>'<div class="cal-event"><span class="ct">'+e.time+'</span><span>'+e.title+'</span></div>').join("");else html+='<div class="muted">Событий нет</div>';const w=load("asc_weight_"+key,"");html+='<div class="hw-label" style="margin-top:10px;">⚖️ Вес</div><div class="muted">'+(w?w+" кг":"не записан")+'</div>';html+='<div class="hw-label" style="margin-top:10px;">✅ Отметки</div>';const doneList=[];data.tasks.forEach((t,i)=>{if(load("asc_chk_c_"+dow+"_"+i,"0")==="1")doneList.push(t[1]);});data.extras.forEach((ex,i)=>{if(load("asc_chk_ex_"+dow+"_"+i,"0")==="1")doneList.push(ex.name);});if(doneList.length)html+=doneList.map(x=>'<div class="cal-event"><span>✔ '+x+'</span></div>').join("");else html+='<div class="muted">Отметок нет</div>';wrap.innerHTML=html;}
+
+function buildRep(){const d=TDIDX,data=SCHEDULE[d];const done=[],missed=[];document.querySelectorAll('#pane-d'+d+' .chron-item').forEach(el=>{const title=el.querySelector(".chron-title")?.textContent||"";const time=el.querySelector(".chron-time")?.textContent||"";if(el.classList.contains("done"))done.push("• "+time+" — "+title);else missed.push("• "+time+" — "+title);});const lessons=[];data.lessons.forEach((l,i)=>{const hw=load("asc_hw_sch_"+d+"_"+i+"_"+TKEY,"");const g=load("asc_grade_"+d+"_"+i,"");if(hw||g)lessons.push("• "+l[0]+(g?" ["+g+"]":"")+(hw?" — ДЗ: "+hw:""));});const tuts=[];data.extras.forEach((ex,i)=>{if(ex.type==="tutor"){const kb="asc_hw_extra_"+d+"_"+i+"_"+TKEY;const t=load(kb+"_topic",""),l=load(kb+"_lesson",""),n=load(kb+"_next","");if(t||l||n)tuts.push("• "+ex.name+"\n  тема: "+(t||"—")+"\n  за урок: "+(l||"—")+"\n  к след.: "+(n||"—"));}});const note=load("asc_note_"+TKEY,"");const wDelta=deltaInfo(waterVal,waterNorm());const pDelta=deltaInfo(load("asc_pProtein_"+TKEY,""),proteinNorm());const kDelta=deltaInfo(load("asc_pKcal_"+TKEY,""),kcalNorm());const fDelta=deltaInfo(load("asc_pFat_"+TKEY,""),fatNorm());const txt="Отчёт ASCEND PRO — "+TKEY+" ("+data.title+")\n💧 Вода: "+waterVal.toFixed(2)+" л из "+waterNorm().toFixed(2)+" л ("+wDelta.text+")\n🍽️ Белок: "+(load("asc_pProtein_"+TKEY,"—"))+" г ("+pDelta.text+"), Ккал: "+(load("asc_pKcal_"+TKEY,"—"))+" ("+kDelta.text+"), Жиры: "+(load("asc_pFat_"+TKEY,"—"))+" ("+fDelta.text+")\n\n📝 Заметка: "+(note||"—")+"\n\n✅ Выполнено:\n"+(done.length?done.join("\n"):"— нет")+"\n\n📚 Школа (ДЗ/оценки):\n"+(lessons.length?lessons.join("\n"):"— нет")+"\n\n📝 Репетиторы:\n"+(tuts.length?tuts.join("\n"):"— нет")+"\n\n⏳ Не выполнено:\n"+(missed.length?missed.join("\n"):"— всё сделано");const box=document.getElementById("repBox");box.value=txt;box.select();try{navigator.clipboard.writeText(txt);}catch(e){}}
+function shareRep(){const txt=document.getElementById("repBox").value;if(!txt){buildRep();return;}if(navigator.share)navigator.share({title:"ASCEND PRO",text:txt}).catch(()=>{});else try{navigator.clipboard.writeText(txt);}catch(e){}}
+function exportData(){const obj={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("asc_"))obj[k]=localStorage.getItem(k);}const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ascend_backup_"+TKEY+".json";a.click();}
+function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result);Object.keys(obj).forEach(k=>{if(k.startsWith("asc_"))store(k,obj[k]);});location.reload();}catch(err){alert("Ошибка импорта: "+err.message);}};r.readAsText(file);}
+
+function isRangeCurrent(str){const t=parseRange(str);if(!t)return false;const m=nowMinutes();return m>=t.start&&m<=t.end;}
+function findCurrentEvent(){const d=TDIDX,m=nowMinutes(),data=SCHEDULE[d];let cur=null;data.extras.forEach((ex,i)=>{const base={time:ex.time};const act=eventActual("extra",d,i,base,TKEY);if(act.deleted)return;const r=parseRange(act.time);if(r&&m>=r.start&&m<=r.end)cur={type:"extra",ex,idx:i};});if(!cur&&data.lessons.length){data.lessons.forEach((l,i)=>{const r=parseRange(bellFor(d,i));if(r&&m>=r.start&&m<=r.end)cur={type:"lesson",l,idx:i};});}if(!cur)data.tasks.forEach((t,i)=>{const base={time:t[0]};const act=eventActual("task",d,i,base,TKEY);if(act.deleted)return;const r=parseRange(act.time);if(r&&m>=r.start&&m<=r.end)cur={type:"task",t,idx:i};});if(!cur){const custom=getCustomTasks(d,TKEY);custom.forEach((ct,i)=>{const r=parseRange(ct.time);if(r&&m>=r.start&&m<=r.end)cur={type:"custom",ct,idx:i};});}return cur;}
+function refreshCurrent(){const d=TDIDX;document.querySelectorAll('.chron-item').forEach(el=>{const key=el.getAttribute("data-chron");if(!key)return;const [kind,bd,bi]=key.split("_");const bdN=Number(bd);let cur=false;if(bdN===d){if(kind==="task"){const base={time:SCHEDULE[bdN].tasks[Number(bi)][0]};const act=eventActual("task",bdN,Number(bi),base,TKEY);cur=isRangeCurrent(act.time)&&!act.deleted;}else if(kind==="school"){const sr=schoolRange(bdN);cur=sr?(nowMinutes()>=sr.start&&nowMinutes()<=sr.end):false;}else if(kind==="extra"){const base={time:SCHEDULE[bdN].extras[Number(bi)].time};const act=eventActual("extra",bdN,Number(bi),base,TKEY);cur=isRangeCurrent(act.time)&&!act.deleted;}else if(kind==="custom"){const custom=getCustomTasks(d,TKEY);const ct=custom[Number(bi)];cur=ct?isRangeCurrent(ct.time):false;}}el.classList.toggle("current",cur);});const cur=findCurrentEvent();const badge=document.getElementById("todayBadge");if(cur){badge.textContent="🔵 Идёт сейчас";badge.className="badge now";}else{badge.textContent="Свободное время";badge.className="badge free";}}
+
+const NAV_VIEWS=["v-plan","v-gym","v-nutr","v-asc","v-sum","v-cal","v-report"];
+function updateNavIndicator(){
+  const bar=document.getElementById("bottomBar");if(!bar)return;
+  const labels=Array.from(bar.querySelectorAll(".nav-lbl"));
+  let activeIndex=0;
+  NAV_VIEWS.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.checked)activeIndex=i;});
+  labels.forEach((l,i)=>l.classList.toggle("active",i===activeIndex));
+  const activeLabel=labels[activeIndex];if(!activeLabel)return;
+  const barRect=bar.getBoundingClientRect();const lblRect=activeLabel.getBoundingClientRect();
+  const left=lblRect.left-barRect.left;const width=lblRect.width;
+  const pill=document.getElementById("navPill");const slider=document.getElementById("navSlider");
+  if(pill){pill.style.left=(left+4)+"px";pill.style.width=(width-8)+"px";}
+  if(slider){slider.style.left=(left+10)+"px";slider.style.width=(width-20)+"px";}
+}
+function bindMainNav(){
+  NAV_VIEWS.forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("change",()=>requestAnimationFrame(updateNavIndicator));});
+  window.addEventListener("resize",updateNavIndicator);
+  window.addEventListener("orientationchange",()=>setTimeout(updateNavIndicator,150));
+}
+function openCurrentAsModal(){const cur=findCurrentEvent();if(!cur)return;if(cur.type==="extra"){const ex=cur.ex;if(ex.type==="gym")openNowModal("gym",TDIDX,findGymDayForToday());else if(ex.type==="tutor")openNowModal("tutor",TDIDX,cur.idx);else if(ex.type==="basket")openNowModal("basket",TDIDX,cur.idx);else openNowModal("task",TDIDX,cur.idx);}else if(cur.type==="lesson")openNowModal("school",TDIDX);else if(cur.type==="task")openNowModal("task",TDIDX,cur.idx);}
+
+function init(){
+  document.getElementById("d"+TDIDX).checked=true;
+  document.getElementById("lbl-d"+TDIDX).classList.add("today");
+  buildDays();renderGym();renderWater();renderNutritionTargets();renderAscTabs();renderSummary();renderCalendar();
+  refreshCurrent();bindMainNav();
+  setTimeout(updateNavIndicator,50);setTimeout(updateNavIndicator,300);
+  setInterval(()=>{refreshCurrent();},20000);
+  if(load("asc_gym_timer_start_"+TKEY,"")){document.getElementById("gymTimerBtn").textContent="■ Закончил тренировку";startGymTimerDisplay();}
+  const wi=document.getElementById("weightInput");if(wi&&load("asc_weight_"+TKEY,""))wi.value=load("asc_weight_"+TKEY,"");
+  setTimeout(()=>{openCurrentAsModal();},500);
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
